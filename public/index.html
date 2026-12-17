@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in - Gym Fees Management System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <canvas id="bluePlasmaBg" style="position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:1; pointer-events:none; background:#020617;"></canvas>
+
+    <div class="login-shell" style="position:relative; z-index:2; background:transparent !important;">
+        <div class="login-card">
+            <h1 class="display">IRON&nbsp;LEDGER</h1>
+            <p class="login-sub">Gym Fees Management System - staff sign in</p>
+
+            <form id="login-form" novalidate>
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" autocomplete="username" required>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" autocomplete="current-password" required>
+                </div>
+                <div id="login-error" class="error-text" style="display:none;"></div>
+                <button type="submit" class="btn btn-primary" id="login-btn">Sign in</button>
+            </form>
+
+            <div class="demo-creds">
+                Demo accounts &mdash; Admin: <code>admin</code> / <code>admin123</code><br>
+                Front desk: <code>frontdesk</code> / <code>desk123</code>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/login.js"></script>
+    <script>
+            const canvas = document.getElementById('bluePlasmaBg');
+            const ctx = canvas.getContext('2d');
+            let w = canvas.width = window.innerWidth;
+            let h = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+              w = canvas.width = window.innerWidth;
+              h = canvas.height = window.innerHeight;
+            });
+
+            const mouse = { x: w / 2, y: h / 2 };
+            window.addEventListener('mousemove', e => {
+              mouse.x = e.clientX;
+              mouse.y = e.clientY;
+            });
+
+            let t = 0;
+            function drawBluePlasma() {
+              t += 0.05;
+              ctx.fillStyle = 'rgba(2, 6, 23, 0.14)';
+              ctx.fillRect(0, 0, w, h);
+
+              ctx.globalCompositeOperation = 'lighter';
+
+              const waves = 6;
+              for (let j = 0; j < waves; j++) {
+                ctx.beginPath();
+                const hue = 190 + ((j * 10 + Math.sin(t) * 15 + 45) % 45);
+                ctx.strokeStyle = `hsla(${hue}, 100%, 60%, 0.65)`;
+                ctx.lineWidth = 3.5;
+
+                for (let x = 0; x <= w; x += 10) {
+                  const dx = x - mouse.x;
+                  const dist = Math.abs(dx);
+                  const mousePull = Math.max(0, 1 - dist / 280) * (mouse.y - h / 2) * 0.5;
+
+                  const y = h / 2
+                    + Math.sin(x * 0.004 + t + j * 1.2) * 150
+                    + Math.cos(x * 0.009 - t * 1.5 + j) * 70
+                    + mousePull;
+
+                  if (x === 0) ctx.moveTo(x, y);
+                  else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+              }
+
+              ctx.globalCompositeOperation = 'source-over';
+              requestAnimationFrame(drawBluePlasma);
+            }
+            drawBluePlasma();
+    </script>
+</body>
+</html>

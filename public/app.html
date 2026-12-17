@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iron Ledger — Gym Fees Management</title>
+    <div class="app-shell">
+        <link rel="stylesheet" href="/css/style.css">
+
+</head>
+<body>
+
+    <div class="app-shell">
+        <nav class="sidebar no-print">
+            <div class="brand">
+                <div class="display">IRON&nbsp;LEDGER</div>
+                <small>Fees Management</small>
+            </div>
+
+            <div class="nav-item active" data-section="dashboard"><span class="bar"></span>Dashboard</div>
+            <div class="nav-item" data-section="add-member"><span class="bar"></span>Add Member</div>
+            <div class="nav-item" data-section="members"><span class="bar"></span>Member Details</div>
+            <div class="nav-item" data-section="payments"><span class="bar"></span>Fee Payment</div>
+            <div class="nav-item" data-section="reports"><span class="bar"></span>Reports</div>
+
+            <div class="sidebar-foot">
+                <div class="user-chip">
+                    <span id="user-name">—</span>
+                    <span class="role" id="user-role">—</span>
+                </div>
+                <button class="btn btn-ghost btn-sm" id="logout-btn" style="width:100%;">Log out</button>
+            </div>
+        </nav>
+
+        <main class="main">
+
+            <!-- ===================== DASHBOARD ===================== -->
+            <section class="section active" id="section-dashboard">
+
+                <div class="main-header">
+                    <div>
+                        <h1 class="display">Dashboard</h1>
+                        <p>Today's snapshot of the gym's membership and fees.</p>
+                    </div>
+                </div>
+
+                <div class="stat-row" id="dash-stats">
+                    <div class="stat"><div class="num">—</div><div class="label">Active members</div></div>
+                    <div class="stat"><div class="num">—</div><div class="label">Members with dues</div></div>
+                    <div class="stat"><div class="num">—</div><div class="label">Collected this month</div></div>
+                    <div class="stat"><div class="num">—</div><div class="label">Total dues outstanding</div></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Members with pending dues</div>
+                    <div class="table-wrap">
+                        <table id="dash-pending-table">
+                            <thead><tr><th>Member</th><th>Plan</th><th>Contact</th><th>Due</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="empty-state" id="dash-pending-empty" style="display:none;">
+                        <div class="display">All clear</div>
+                        No members currently owe fees.
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================== ADD MEMBER ===================== -->
+            <section class="section" id="section-add-member">
+                <div class="main-header">
+                    <div>
+                        <h1 class="display">Add Member</h1>
+                        <p>Register a new gym member.</p>
+                    </div>
+                </div>
+
+                <div class="panel" style="max-width:640px;">
+                    <form id="add-member-form" novalidate>
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="am-name">Full name</label>
+                                <input type="text" id="am-name" required>
+                            </div>
+                            <div class="field" style="max-width:120px;">
+                                <label for="am-age">Age</label>
+                                <input type="number" id="am-age" min="10" max="100" required>
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="am-gender">Gender</label>
+                                <select id="am-gender" required>
+                                    <option value="">Select…</option>
+                                    <option>Male</option>
+                                    <option>Female</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="am-contact">Contact number</label>
+                                <input type="tel" id="am-contact" placeholder="e.g. 9876543210" required>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="am-address">Address</label>
+                            <textarea id="am-address" rows="2" required></textarea>
+                        </div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="am-plan">Membership plan</label>
+                                <select id="am-plan" required></select>
+                            </div>
+                            <div class="field">
+                                <label for="am-joining">Joining date</label>
+                                <input type="date" id="am-joining" required>
+                            </div>
+                        </div>
+                        <div id="am-error" class="error-text" style="display:none;"></div>
+                        <button type="submit" class="btn btn-primary">Register member</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ===================== MEMBER DETAILS ===================== -->
+            <section class="section" id="section-members">
+                <div class="main-header">
+                    <div>
+                        <h1 class="display">Member Details</h1>
+                        <p>Search, view and update member records.</p>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <input type="text" class="grow" id="member-search" placeholder="Search by Member ID, name, or contact number…">
+                    <button class="btn" id="member-search-clear">Clear</button>
+                </div>
+
+                <div class="panel">
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>ID</th><th>Name</th><th>Plan</th><th>Contact</th><th>Status</th><th>Due</th><th></th></tr></thead>
+                            <tbody id="members-table-body"></tbody>
+                        </table>
+                    </div>
+                    <div class="empty-state" id="members-empty" style="display:none;">
+                        <div class="display">No members found</div>
+                        Try a different search, or add a new member.
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================== FEE PAYMENT ===================== -->
+            <section class="section" id="section-payments">
+                <div class="main-header">
+                    <div>
+                        <h1 class="display">Fee Payment</h1>
+                        <p>Record a payment and view a member's payment history.</p>
+                    </div>
+                </div>
+
+                <div class="panel" style="max-width:640px;">
+                    <div class="panel-title">Record a payment</div>
+                    <form id="payment-form" novalidate>
+                        <div class="field">
+                            <label for="pay-member">Member</label>
+                            <select id="pay-member" required></select>
+                            <div class="helper-text" id="pay-member-info"></div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="pay-amount">Amount paid (₹)</label>
+                                <input type="number" id="pay-amount" min="0" step="0.01" required>
+                            </div>
+                            <div class="field">
+                                <label for="pay-date">Payment date</label>
+                                <input type="date" id="pay-date" required>
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="pay-mode">Payment mode</label>
+                                <select id="pay-mode" required>
+                                    <option>Cash</option>
+                                    <option>Card</option>
+                                    <option>UPI</option>
+                                    <option>Online</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="pay-period">Billing period</label>
+                                <input type="text" id="pay-period" placeholder="e.g. Sep 2026" required>
+                            </div>
+                        </div>
+                        <div id="pay-error" class="error-text" style="display:none;"></div>
+                        <button type="submit" class="btn btn-primary">Record payment</button>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Payment history</div>
+                    <div class="field" style="max-width:360px;">
+                        <label for="hist-member">View history for</label>
+                        <select id="hist-member"></select>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Date</th><th>Period</th><th>Amount</th><th>Mode</th><th>Due after</th><th>Received by</th><th></th></tr></thead>
+                            <tbody id="history-table-body"></tbody>
+                        </table>
+                    </div>
+                    <div class="empty-state" id="history-empty" style="display:none;">
+                        <div class="display">No payments yet</div>
+                        This member has no recorded payments.
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================== REPORTS ===================== -->
+            <section class="section" id="section-reports">
+                <div class="main-header">
+                    <div>
+                        <h1 class="display">Reports</h1>
+                        <p>Fee collection, pending dues, and active membership reports.</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Fee collection report</div>
+                    <div class="toolbar">
+                        <div class="field" style="margin:0;">
+                            <label for="rep-from">From</label>
+                            <input type="date" id="rep-from">
+                        </div>
+                        <div class="field" style="margin:0;">
+                            <label for="rep-to">To</label>
+                            <input type="date" id="rep-to">
+                        </div>
+                        <button class="btn btn-primary" id="rep-collection-run" style="align-self:flex-end;">Generate</button>
+                        <button class="btn" id="rep-collection-export" style="align-self:flex-end;">Export CSV</button>
+                    </div>
+                    <div id="rep-collection-summary" class="helper-text"></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Date</th><th>Member</th><th>Period</th><th>Mode</th><th>Amount</th></tr></thead>
+                            <tbody id="rep-collection-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Pending dues report</div>
+                    <div class="toolbar">
+                        <button class="btn btn-primary" id="rep-pending-run">Generate</button>
+                        <button class="btn" id="rep-pending-export">Export CSV</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Member</th><th>Plan</th><th>Contact</th><th>Due</th></tr></thead>
+                            <tbody id="rep-pending-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Active members report</div>
+                    <div class="toolbar">
+                        <select id="rep-active-plan" style="max-width:220px;">
+                            <option value="">All plans</option>
+                        </select>
+                        <button class="btn btn-primary" id="rep-active-run">Generate</button>
+                        <button class="btn" id="rep-active-export">Export CSV</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>ID</th><th>Name</th><th>Plan</th><th>Joined</th><th>Due</th></tr></thead>
+                            <tbody id="rep-active-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Edit member modal -->
+    <div class="modal-backdrop no-print" id="edit-modal">
+        <div class="modal">
+            <div class="modal-title">Edit member</div>
+            <form id="edit-member-form" novalidate>
+                <input type="hidden" id="em-id">
+                <div class="field-row">
+                    <div class="field"><label for="em-name">Full name</label><input type="text" id="em-name" required></div>
+                    <div class="field" style="max-width:110px;"><label for="em-age">Age</label><input type="number" id="em-age" required></div>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="em-gender">Gender</label>
+                        <select id="em-gender"><option>Male</option><option>Female</option><option>Other</option></select>
+                    </div>
+                    <div class="field"><label for="em-contact">Contact number</label><input type="tel" id="em-contact" required></div>
+                </div>
+                <div class="field"><label for="em-address">Address</label><textarea id="em-address" rows="2" required></textarea></div>
+                <div class="field-row">
+                    <div class="field"><label for="em-plan">Plan</label><select id="em-plan"></select></div>
+                    <div class="field"><label for="em-status">Status</label><select id="em-status"><option>Active</option><option>Inactive</option></select></div>
+                </div>
+                <div id="em-error" class="error-text" style="display:none;"></div>
+                <div class="modal-actions">
+                    <button type="button" class="btn" id="em-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Receipt modal -->
+    <div class="modal-backdrop no-print" id="receipt-modal">
+        <div class="modal">
+            <div id="receipt-content"></div>
+            <div class="modal-actions">
+                <button type="button" class="btn" id="receipt-close">Close</button>
+                <button type="button" class="btn btn-primary" id="receipt-print">Print receipt</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-root"></div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>

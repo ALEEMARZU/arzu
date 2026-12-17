@@ -1,0 +1,13 @@
+{
+  "name": "gym-fees-management-system",
+  "version": "1.0.0",
+  "description": "Gym Fees Management System (GFMS) - Login, Add Member, Member Details, Fee Payment, Report modules",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "license": "MIT"
+}
